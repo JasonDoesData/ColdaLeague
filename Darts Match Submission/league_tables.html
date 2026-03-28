@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>COLDA — League Tables</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 24px 24px;
+    }
+
+    .card {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 16px;
+      padding: 36px;
+      width: 100%;
+      max-width: 860px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    .loading {
+      text-align: center;
+      color: #8892b0;
+      font-size: 0.9rem;
+      padding: 48px 0;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    .no-results {
+      text-align: center;
+      color: #8892b0;
+      font-size: 0.9rem;
+      padding: 48px 0;
+    }
+
+    .error-msg {
+      text-align: center;
+      color: #e94560;
+      font-size: 0.85rem;
+      padding: 24px 0;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header .dart-icon { font-size: 2.4rem; margin-bottom: 8px; }
+
+    .header h1 {
+      color: #e94560;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      color: #8892b0;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .league-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      color: #8892b0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 5px;
+    }
+
+    select {
+      width: 100%;
+      background: #1a1a2e;
+      border: 1px solid #0f3460;
+      border-radius: 7px;
+      color: #ccd6f6;
+      font-size: 0.95rem;
+      padding: 9px 12px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      transition: border-color 0.2s;
+    }
+
+    select:focus { border-color: #e94560; }
+    select option { background: #1a1a2e; }
+
+    /* Table area */
+    .table-area {
+      margin-top: 8px;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: #8892b0;
+      font-size: 0.9rem;
+      padding: 48px 0;
+      border: 1.5px dashed #0f3460;
+      border-radius: 10px;
+    }
+
+    .standings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .standings-table thead tr {
+      background: #0f3460;
+    }
+
+    .standings-table th {
+      color: #8892b0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .standings-table th.num { text-align: right; }
+
+    .standings-table tbody tr {
+      border-bottom: 1px solid #0f3460;
+      transition: background 0.15s;
+    }
+
+    .standings-table tbody tr:hover { background: rgba(15,52,96,0.4); }
+
+    .standings-table td {
+      color: #ccd6f6;
+      padding: 10px 12px;
+    }
+
+    .standings-table td.num {
+      text-align: right;
+      color: #8892b0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .standings-table td.pos {
+      color: #8892b0;
+      font-weight: 700;
+      width: 32px;
+    }
+
+    .standings-table td.name { font-weight: 600; }
+
+    .standings-table td.pts {
+      color: #e94560;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .diff-pos { color: #00c853; }
+    .diff-neg { color: #e94560; }
+
+    .open-btn {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      background: transparent;
+      border: 1.5px solid #0f3460;
+      border-radius: 8px;
+      color: #8892b0;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 11px;
+      text-align: center;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .open-btn:hover {
+      border-color: #e94560;
+      color: #e94560;
+      background: rgba(233,69,96,0.05);
+    }
+
+    /* Fixed top nav */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: #16213e;
+      border-bottom: 1px solid #0f3460;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .top-nav a {
+      color: #8892b0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 14px 20px;
+      transition: color 0.2s, background 0.2s;
+      border-bottom: 2px solid transparent;
+    }
+
+    .top-nav a:hover { color: #e94560; background: rgba(233,69,96,0.06); }
+    .top-nav a.active { color: #e94560; border-bottom-color: #e94560; }
+
+    @media (max-width: 480px) {
+      .card { padding: 24px 18px; }
+      .league-grid { grid-template-columns: 1fr; }
+      .top-nav a { padding: 12px 14px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="league_tables.html" class="active">League Tables</a>
+  <a href="league_results.html">Results</a>
+  <a href="stats.html">Stats</a>
+  <a href="darts_match_submission.html">Match Submission</a>
+  <a href="cup_match_tracker.html">Cup Match Tracker</a>
+</nav>
+
+<div class="card">
+
+  <div class="header">
+    <div class="dart-icon">🎯</div>
+    <h1>League Tables</h1>
+    <p>COLDA</p>
+  </div>
+
+  <div class="league-grid">
+    <div>
+      <label for="leagueName">League</label>
+      <select id="leagueName">
+        <option value="">— select league —</option>
+        <option>Silver</option>
+      </select>
+    </div>
+    <div>
+      <label for="divisionName">Division</label>
+      <select id="divisionName">
+        <option value="">— select division —</option>
+        <option>Silver A</option>
+        <option>Silver B</option>
+        <option>Silver C</option>
+        <option>Silver D</option>
+        <option>Silver E</option>
+        <option>Silver F</option>
+        <option>Silver G</option>
+        <option>Silver H</option>
+        <option>Silver I</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-area" id="tableArea">
+    <div class="placeholder">Select a league and division to view the standings</div>
+  </div>
+
+</div>
+
+<script>
+  const APPS_SCRIPT_URL = '/.netlify/functions/data';
+
+  document.getElementById('divisionName').addEventListener('change', function() {
+    const division = this.value;
+
+    // Auto-set League
+    if (division) {
+      const league = division.split(' ')[0];
+      const leagueSel = document.getElementById('leagueName');
+      for (let i = 0; i < leagueSel.options.length; i++) {
+        if (leagueSel.options[i].textContent === league) {
+          leagueSel.selectedIndex = i;
+          break;
+        }
+      }
+    }
+
+    loadTable(division);
+  });
+
+  function loadTable(division) {
+    const area = document.getElementById('tableArea');
+    if (!division) {
+      area.innerHTML = '<div class="placeholder">Select a league and division to view the standings</div>';
+      return;
+    }
+
+    area.innerHTML = '<div class="loading">Loading standings…</div>';
+    const league = division.split(' ')[0];
+    const url = `${APPS_SCRIPT_URL}?league=${encodeURIComponent(league)}&division=${encodeURIComponent(division)}`;
+
+    fetch(url)
+      .then(r => r.json())
+      .then(res => {
+        if (res.status !== 'ok') throw new Error(res.message || 'Unknown error');
+        renderTable(res.results, division, area);
+      })
+      .catch(err => {
+        area.innerHTML = `<div class="error-msg">Failed to load standings: ${err.message}</div>`;
+      });
+  }
+
+  function computeStandings(results) {
+    const players = {};
+
+    results.forEach(r => {
+      const p1 = r.player1.name;
+      const p2 = r.player2.name;
+      const s1 = parseInt(r.player1.score) || 0;
+      const s2 = parseInt(r.player2.score) || 0;
+
+      if (!players[p1]) players[p1] = { p:0, w:0, d:0, l:0, f:0, a:0 };
+      if (!players[p2]) players[p2] = { p:0, w:0, d:0, l:0, f:0, a:0 };
+
+      players[p1].p++;  players[p2].p++;
+      players[p1].f += s1; players[p1].a += s2;
+      players[p2].f += s2; players[p2].a += s1;
+
+      if (s1 > s2) {
+        players[p1].w++;
+        players[p2].l++;
+      } else if (s2 > s1) {
+        players[p2].w++;
+        players[p1].l++;
+      } else {
+        players[p1].d++;
+        players[p2].d++;
+      }
+    });
+
+    return Object.entries(players)
+      .map(([name, s]) => ({
+        name,
+        p: s.p, w: s.w, d: s.d, l: s.l,
+        f: s.f, a: s.a,
+        diff: s.f - s.a,
+        pts: s.w * 3 + s.d * 1
+      }))
+      .sort((a, b) => b.pts - a.pts || b.diff - a.diff || b.f - a.f);
+  }
+
+  function renderTable(results, division, area) {
+    if (!results || results.length === 0) {
+      area.innerHTML = `<div class="no-results">No results submitted yet for <strong>${division}</strong>.</div>`;
+      return;
+    }
+
+    const standings = computeStandings(results);
+
+    const tableRows = standings.map((r, i) => {
+      const diffClass = r.diff > 0 ? 'diff-pos' : r.diff < 0 ? 'diff-neg' : '';
+      const diffText  = r.diff > 0 ? `+${r.diff}` : r.diff;
+      return `
+        <tr>
+          <td class="pos num">${i + 1}</td>
+          <td class="name">${r.name}</td>
+          <td class="num">${r.p}</td>
+          <td class="num">${r.w}</td>
+          <td class="num">${r.d}</td>
+          <td class="num">${r.l}</td>
+          <td class="num">${r.f}</td>
+          <td class="num">${r.a}</td>
+          <td class="num ${diffClass}">${diffText}</td>
+          <td class="pts">${r.pts}</td>
+        </tr>`;
+    }).join('');
+
+    area.innerHTML = `
+      <table class="standings-table">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Player</th>
+            <th class="num">P</th>
+            <th class="num">W</th>
+            <th class="num">D</th>
+            <th class="num">L</th>
+            <th class="num">F</th>
+            <th class="num">A</th>
+            <th class="num">+/-</th>
+            <th class="num">PTS</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>`;
+  }
+</script>
+
+</body>
+</html>

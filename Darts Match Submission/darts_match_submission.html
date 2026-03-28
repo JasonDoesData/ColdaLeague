@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Darts Match Submission</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 24px 24px;
+    }
+
+    .card {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 16px;
+      padding: 36px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header .dart-icon {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      color: #e94560;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      color: #8892b0;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* League & Division row */
+    .league-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .league-grid label {
+      margin-top: 0;
+    }
+
+    /* Two-column player grid */
+    .players-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .player-col {
+      background: #0f3460;
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .player-col h3 {
+      color: #e94560;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      color: #8892b0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+
+    .player-col label:first-of-type {
+      margin-top: 0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: #1a1a2e;
+      border: 1px solid #0f3460;
+      border-radius: 7px;
+      color: #ccd6f6;
+      font-size: 0.95rem;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: #e94560;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    select option { background: #1a1a2e; }
+
+    /* High Checkouts section */
+    .section-title {
+      color: #ccd6f6;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+
+    .checkouts-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      min-height: 0;
+    }
+
+    .checkout-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: #0f3460;
+      border-radius: 8px;
+      padding: 10px 12px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .checkout-row select,
+    .checkout-row input { margin: 0; }
+
+    .remove-btn {
+      background: none;
+      border: 1px solid #e94560;
+      border-radius: 6px;
+      color: #e94560;
+      cursor: pointer;
+      font-size: 1rem;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .remove-btn:hover {
+      background: #e94560;
+      color: #fff;
+    }
+
+    .add-checkout-btn {
+      width: 100%;
+      background: transparent;
+      border: 1.5px dashed #0f3460;
+      border-radius: 8px;
+      color: #8892b0;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 11px;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      margin-bottom: 28px;
+    }
+
+    .add-checkout-btn:hover {
+      border-color: #e94560;
+      color: #e94560;
+      background: rgba(233, 69, 96, 0.05);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: #e94560;
+      border: none;
+      border-radius: 9px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 14px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:hover  { background: #c73652; }
+    .submit-btn:active { transform: scale(0.98); }
+
+    .success-msg {
+      display: none;
+      background: rgba(0, 200, 83, 0.12);
+      border: 1px solid #00c853;
+      border-radius: 8px;
+      color: #00c853;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 12px 16px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .error-msg {
+      display: none;
+      background: rgba(233, 69, 96, 0.12);
+      border: 1px solid #e94560;
+      border-radius: 8px;
+      color: #e94560;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+
+    /* Fixed top nav */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: #16213e;
+      border-bottom: 1px solid #0f3460;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .top-nav a {
+      color: #8892b0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 14px 20px;
+      transition: color 0.2s, background 0.2s;
+      border-bottom: 2px solid transparent;
+    }
+
+    .top-nav a:hover { color: #e94560; background: rgba(233,69,96,0.06); }
+    .top-nav a.active { color: #e94560; border-bottom-color: #e94560; }
+
+    @media (max-width: 480px) {
+      .card { padding: 24px 18px; }
+      .checkout-row { grid-template-columns: 1fr 1fr auto; }
+      .top-nav a { padding: 12px 14px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="league_tables.html">League Tables</a>
+  <a href="league_results.html">Results</a>
+  <a href="stats.html">Stats</a>
+  <a href="darts_match_submission.html" class="active">Match Submission</a>
+  <a href="cup_match_tracker.html">Cup Match Tracker</a>
+</nav>
+
+<div class="card">
+  <div class="header">
+    <div class="dart-icon">🎯</div>
+    <h1>Match Result Submission</h1>
+    <p>COLDA</p>
+  </div>
+
+  <form id="matchForm" novalidate>
+
+    <!-- League & Division -->
+    <div class="league-grid">
+      <div>
+        <label for="leagueName">League</label>
+        <select id="leagueName" required>
+          <option value="">— select league —</option>
+          <option>Silver</option>
+        </select>
+      </div>
+      <div>
+        <label for="divisionName">Division</label>
+        <select id="divisionName" required>
+          <option value="">— select division —</option>
+          <option>Silver A</option>
+          <option>Silver B</option>
+          <option>Silver C</option>
+          <option>Silver D</option>
+          <option>Silver E</option>
+          <option>Silver F</option>
+          <option>Silver G</option>
+          <option>Silver H</option>
+          <option>Silver I</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Venue -->
+    <div style="margin-bottom: 20px;">
+      <label for="venueName">Venue</label>
+      <select id="venueName" required>
+        <option value="">— select venue —</option>
+        <option>Anchor Tap</option>
+        <option>Cheshire Cheese</option>
+        <option>Duke of Somerset</option>
+        <option>Nolan's</option>
+        <option>Sea Horse</option>
+        <option>Sir Sydney Smith</option>
+        <option>Spots &amp; Stripes</option>
+        <option>The Artful Dodger</option>
+        <option>The Beer Merchants Tap</option>
+        <option>The Blue Anchor</option>
+        <option>The Brown Bear</option>
+        <option>The Dog &amp; Truck</option>
+        <option>The Eagle</option>
+        <option>The George Tower Bridge</option>
+        <option>The Horseshoe</option>
+        <option>The Libertine</option>
+        <option>The Lock Inn</option>
+        <option>The Moretown Belle</option>
+        <option>The North Star</option>
+        <option>The Queen's Head</option>
+        <option>The Three Tuns</option>
+        <option>The Victoria</option>
+        <option>Three Crowns</option>
+        <option>Williams Ale and Cider House</option>
+      </select>
+    </div>
+
+    <!-- Players -->
+    <div class="players-grid">
+
+      <!-- Player 1 -->
+      <div class="player-col">
+        <h3>Player 1</h3>
+        <label for="p1Name">Name</label>
+        <select id="p1Name" required>
+          <option value="">— select division first —</option>
+        </select>
+
+        <label for="p1Score">Score (legs)</label>
+        <input type="number" id="p1Score" placeholder="0" min="0" required />
+
+        <label for="p1_180s">180s</label>
+        <input type="number" id="p1_180s" placeholder="0" min="0" value="0" />
+      </div>
+
+      <!-- Player 2 -->
+      <div class="player-col">
+        <h3>Player 2</h3>
+        <label for="p2Name">Name</label>
+        <select id="p2Name" required>
+          <option value="">— select division first —</option>
+        </select>
+
+        <label for="p2Score">Score (legs)</label>
+        <input type="number" id="p2Score" placeholder="0" min="0" required />
+
+        <label for="p2_180s">180s</label>
+        <input type="number" id="p2_180s" placeholder="0" min="0" value="0" />
+      </div>
+
+    </div>
+
+    <!-- High Checkouts -->
+    <div class="section-title">High Checkouts</div>
+    <div class="checkouts-container" id="checkoutsContainer"></div>
+
+    <button type="button" class="add-checkout-btn" id="addCheckoutBtn">
+      + Add High Checkout
+    </button>
+
+    <!-- Lowest Legs -->
+    <div class="section-title">Lowest Leg</div>
+    <div class="checkouts-container" id="lowestLegsContainer"></div>
+
+    <button type="button" class="add-checkout-btn" id="addLowestLegBtn">
+      + Add Lowest Leg
+    </button>
+
+    <button type="submit" class="submit-btn">Submit Result</button>
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="success-msg" id="successMsg">✅ Match result submitted successfully!</div>
+
+  </form>
+</div>
+
+<script>
+  // Valid checkout values: 100–170, excluding 159, 162, 163, 165, 166, 168, 169
+  const INVALID = new Set([159, 162, 163, 165, 166, 168, 169]);
+  const checkoutOptions = [];
+  for (let i = 100; i <= 170; i++) {
+    if (!INVALID.has(i)) checkoutOptions.push(i);
+  }
+
+  function buildCheckoutSelect() {
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="">— score —</option>';
+    checkoutOptions.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+    return sel;
+  }
+
+  const DIVISION_PLAYERS = {
+    'Silver A': ['Daniel Laverack', 'Dean Underwood', 'Ed Owen', 'Henry Langley', 'James Smalley', 'Joe Trafford', 'Leighton Jones', 'Louis Smith', 'Sam Every', 'Tom Naughton'],
+    'Silver B': ['Alex Telfer', 'Andrew Fallow', 'Barney Trumper', 'Cameron Edwards', 'Ian Barber', 'Josh Biddlecombe', 'Laurence Melia', 'Richard Wollner', 'Ricky Jevon', 'Ryan Mathieson', 'Tom Reeve'],
+    'Silver C': ['Alex Keyworth', 'Ben Davis', 'Chris Blackwell', 'Dan Veigas', 'Glyn Hastie', 'James Sharland', 'Matthew Ward', 'Nick Macdonald', 'Tom Field', 'Tom Rosher'],
+    'Silver D': ['Alex Bexon', 'Dan Verrier', 'Hubert Zdunczuk', 'Lee Pearce', 'Matt Rennie', 'Robert Lindsay', 'Spencer Ellis', 'Toby Craven', 'Tom Matthews'],
+    'Silver E': ['Alex Brett', 'Everton Chambers', 'Gary Cook', 'George Sadler', 'Nicholas Withers', 'Rio Beare', 'Stephen Dugmore'],
+    'Silver F': ['Chris Harp', 'Colin Barker', 'Dami Odunsi', 'Danny Scott', 'Dennis Fettus', "Eoin O'Reilly", 'Marco Tramontano', 'Muzaffer Buyukkaragoz', 'Quincy Mercer', 'Taylor Rothwell'],
+    'Silver G': ['Alex Harraway-Smith', 'Ben McNicol', 'Charlie Brennan', 'Chris Speight', 'Fraser Gillies', 'George Wallington', 'Julian Gerrard', 'Khaled Saif', 'Richard Back', "Simon O'Neil", 'Tommy Bioletti'],
+    'Silver H': ['Barry Taylor', 'Corbin Parsons', 'Elliot Hooper', 'Harry Spackman', 'James Drake', 'Jimmy Russell', 'Sam Draper', 'Shane Connor', 'Tommy Sweeney'],
+    'Silver I': ['Adam Orfila', 'Harrison Jones', 'Harry Clark', 'Huw Griffiths', 'Jake Pearce', 'James Boyle', 'Joe Clarkson', 'Phil Hazel', 'Tom Grant'],
+  };
+
+  function getMatchPlayers() {
+    const p1 = document.getElementById('p1Name').value;
+    const p2 = document.getElementById('p2Name').value;
+    const players = [];
+    if (p1) players.push(p1);
+    if (p2) players.push(p2);
+    return players;
+  }
+
+  function updatePlayersForDivision() {
+    const division = document.getElementById('divisionName').value;
+    const players = DIVISION_PLAYERS[division] || [];
+    const placeholder = players.length ? '— select player —' : '— select division first —';
+
+    [document.getElementById('p1Name'), document.getElementById('p2Name')].forEach(sel => {
+      sel.innerHTML = `<option value="">${placeholder}</option>`;
+      players.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+    });
+
+    // Clear checkout/leg rows since players changed
+    document.getElementById('checkoutsContainer').innerHTML = '';
+    document.getElementById('lowestLegsContainer').innerHTML = '';
+  }
+
+  function buildPlayerSelect() {
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="">— player —</option>';
+    getMatchPlayers().forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
+    });
+    return sel;
+  }
+
+  function updatePlayerOptions() {
+    const division = document.getElementById('divisionName').value;
+    const allPlayers = DIVISION_PLAYERS[division] || [];
+    const p1Val = document.getElementById('p1Name').value;
+    const p2Val = document.getElementById('p2Name').value;
+
+    // Rebuild P1: exclude whoever P2 has selected
+    const p1Sel = document.getElementById('p1Name');
+    const p1Current = p1Val;
+    p1Sel.innerHTML = '<option value="">— select player —</option>';
+    allPlayers.forEach(name => {
+      if (name !== p2Val) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        p1Sel.appendChild(opt);
+      }
+    });
+    p1Sel.value = allPlayers.includes(p1Current) && p1Current !== p2Val ? p1Current : '';
+
+    // Rebuild P2: exclude whoever P1 has selected
+    const p2Sel = document.getElementById('p2Name');
+    const p2Current = p2Val;
+    p2Sel.innerHTML = '<option value="">— select player —</option>';
+    allPlayers.forEach(name => {
+      if (name !== p1Sel.value) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        p2Sel.appendChild(opt);
+      }
+    });
+    p2Sel.value = allPlayers.includes(p2Current) && p2Current !== p1Sel.value ? p2Current : '';
+
+    // Also update checkout/leg row player dropdowns
+    const matchPlayers = getMatchPlayers();
+    document.querySelectorAll('.checkout-row .player-sel').forEach(sel => {
+      const currentVal = sel.value;
+      sel.innerHTML = '<option value="">— player —</option>';
+      matchPlayers.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      if (matchPlayers.includes(currentVal)) sel.value = currentVal;
+    });
+  }
+
+  // Auto-set League when Division is picked
+  document.getElementById('divisionName').addEventListener('change', function() {
+    const division = this.value;
+    if (division) {
+      const league = division.split(' ')[0]; // e.g. "Silver" from "Silver A"
+      const leagueSel = document.getElementById('leagueName');
+      for (let i = 0; i < leagueSel.options.length; i++) {
+        if (leagueSel.options[i].value === league || leagueSel.options[i].textContent === league) {
+          leagueSel.selectedIndex = i;
+          break;
+        }
+      }
+    }
+    updatePlayersForDivision();
+  });
+
+  document.getElementById('p1Name').addEventListener('change', updatePlayerOptions);
+  document.getElementById('p2Name').addEventListener('change', updatePlayerOptions);
+
+  document.getElementById('addLowestLegBtn').addEventListener('click', () => {
+    const container = document.getElementById('lowestLegsContainer');
+
+    const row = document.createElement('div');
+    row.className = 'checkout-row lowest-leg-row';
+
+    const playerSel = buildPlayerSelect();
+    playerSel.classList.add('player-sel');
+
+    const dartsInput = document.createElement('input');
+    dartsInput.type = 'number';
+    dartsInput.min = 9;
+    dartsInput.max = 60;
+    dartsInput.placeholder = '— darts —';
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'remove-btn';
+    removeBtn.title = 'Remove';
+    removeBtn.textContent = '×';
+    removeBtn.addEventListener('click', () => row.remove());
+
+    row.appendChild(playerSel);
+    row.appendChild(dartsInput);
+    row.appendChild(removeBtn);
+    container.appendChild(row);
+  });
+
+  document.getElementById('addCheckoutBtn').addEventListener('click', () => {
+    const container = document.getElementById('checkoutsContainer');
+
+    const row = document.createElement('div');
+    row.className = 'checkout-row';
+
+    const playerSel = buildPlayerSelect();
+    playerSel.classList.add('player-sel');
+
+    const scoreSel = buildCheckoutSelect();
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'remove-btn';
+    removeBtn.title = 'Remove';
+    removeBtn.textContent = '×';
+    removeBtn.addEventListener('click', () => row.remove());
+
+    row.appendChild(playerSel);
+    row.appendChild(scoreSel);
+    row.appendChild(removeBtn);
+    container.appendChild(row);
+
+    // Sync current names immediately
+    updatePlayerOptions();
+  });
+
+  document.getElementById('matchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const errorEl  = document.getElementById('errorMsg');
+    const successEl = document.getElementById('successMsg');
+    errorEl.style.display  = 'none';
+    successEl.style.display = 'none';
+
+    const league   = document.getElementById('leagueName').value.trim();
+    const division = document.getElementById('divisionName').value.trim();
+    const venue    = document.getElementById('venueName').value.trim();
+    const p1Name   = document.getElementById('p1Name').value.trim();
+    const p2Name   = document.getElementById('p2Name').value.trim();
+    const p1Score  = document.getElementById('p1Score').value.trim();
+    const p2Score  = document.getElementById('p2Score').value.trim();
+
+    if (!league || !division) {
+      errorEl.textContent = 'Please select a league and division.';
+      errorEl.style.display = 'block';
+      return;
+    }
+    if (!venue) {
+      errorEl.textContent = 'Please select a venue.';
+      errorEl.style.display = 'block';
+      return;
+    }
+    if (!p1Name || !p2Name) {
+      errorEl.textContent = 'Please select names for both players.';
+      errorEl.style.display = 'block';
+      return;
+    }
+    if (p1Score === '' || p2Score === '') {
+      errorEl.textContent = 'Please enter scores for both players.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    // Validate checkouts
+    const checkoutRows = document.querySelectorAll('.checkout-row:not(.lowest-leg-row)');
+    for (const row of checkoutRows) {
+      const pSel = row.querySelector('.player-sel');
+      const sSel = row.querySelectorAll('select')[1];
+      if (!pSel.value || !sSel.value) {
+        errorEl.textContent = 'Please complete all high checkout entries (player and score), or remove incomplete ones.';
+        errorEl.style.display = 'block';
+        return;
+      }
+    }
+
+    // Validate lowest legs
+    const legRows = document.querySelectorAll('.lowest-leg-row');
+    for (const row of legRows) {
+      const pSel = row.querySelector('.player-sel');
+      const dartsInput = row.querySelector('input[type="number"]');
+      if (!pSel.value || !dartsInput.value) {
+        errorEl.textContent = 'Please complete all lowest leg entries (player and darts), or remove incomplete ones.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      const darts = parseInt(dartsInput.value);
+      if (isNaN(darts) || darts < 9 || darts > 60) {
+        errorEl.textContent = 'Lowest leg darts must be between 9 and 60.';
+        errorEl.style.display = 'block';
+        return;
+      }
+    }
+
+    // Build payload
+    const checkouts = [];
+    checkoutRows.forEach(row => {
+      const selects = row.querySelectorAll('select');
+      checkouts.push({
+        player: selects[0].options[selects[0].selectedIndex].textContent,
+        score: parseInt(selects[1].value)
+      });
+    });
+
+    const lowestLegs = [];
+    legRows.forEach(row => {
+      const pSel = row.querySelector('.player-sel');
+      const dartsInput = row.querySelector('input[type="number"]');
+      lowestLegs.push({
+        player: pSel.options[pSel.selectedIndex].textContent,
+        darts: parseInt(dartsInput.value)
+      });
+    });
+
+    const payload = {
+      league:    league,
+      division:  division,
+      venue:     venue,
+      player1:   { name: p1Name,  score: parseInt(p1Score), _180s: parseInt(document.getElementById('p1_180s').value) || 0 },
+      player2:   { name: p2Name,  score: parseInt(p2Score), _180s: parseInt(document.getElementById('p2_180s').value) || 0 },
+      highCheckouts: checkouts,
+      lowestLegs: lowestLegs,
+      submittedAt: new Date().toISOString()
+    };
+
+    const APPS_SCRIPT_URL = 'https://script.google.com/a/macros/gotenzo.com/s/AKfycbzS6FcWrL6jYDxV3oWSJkb88nkb0mjrVWk2qoBtT0IODX2w86_SsjKTazzLAVdHKYXY/exec';
+
+    const submitBtn = document.querySelector('.submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      // Note: text/plain avoids a CORS preflight request with Apps Script
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res.status === 'ok') {
+        successEl.style.display = 'block';
+        this.reset();
+        document.getElementById('checkoutsContainer').innerHTML = '';
+        document.getElementById('lowestLegsContainer').innerHTML = '';
+        document.getElementById('p1_180s').value = '0';
+        document.getElementById('p2_180s').value = '0';
+        document.getElementById('p1Name').innerHTML = '<option value="">— select division first —</option>';
+        document.getElementById('p2Name').innerHTML = '<option value="">— select division first —</option>';
+      } else {
+        errorEl.textContent = 'Submission failed: ' + (res.message || 'unknown error');
+        errorEl.style.display = 'block';
+      }
+    })
+    .catch(() => {
+      errorEl.textContent = 'Network error — please check your connection and try again.';
+      errorEl.style.display = 'block';
+    })
+    .finally(() => {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Result';
+    });
+  });
+</script>
+
+</body>
+</html>

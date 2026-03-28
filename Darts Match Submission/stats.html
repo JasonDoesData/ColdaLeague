@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>COLDA — Stats</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 24px 24px;
+    }
+
+    .card {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 16px;
+      padding: 36px;
+      width: 100%;
+      max-width: 700px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #e94560;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header .dart-icon { font-size: 2.4rem; margin-bottom: 8px; }
+
+    .header h1 {
+      color: #e94560;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      color: #8892b0;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .filter-label {
+      display: block;
+      color: #8892b0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 5px;
+    }
+
+    /* ── Single select (Stat filter) ── */
+    select {
+      width: 100%;
+      background: #1a1a2e;
+      border: 1px solid #0f3460;
+      border-radius: 7px;
+      color: #ccd6f6;
+      font-size: 0.95rem;
+      padding: 9px 12px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      transition: border-color 0.2s;
+    }
+
+    select:focus { border-color: #e94560; }
+    select option { background: #1a1a2e; }
+
+    /* ── Multi-select component ── */
+    .ms-wrap {
+      position: relative;
+    }
+
+    .ms-trigger {
+      width: 100%;
+      background: #1a1a2e;
+      border: 1px solid #0f3460;
+      border-radius: 7px;
+      color: #ccd6f6;
+      font-size: 0.95rem;
+      padding: 9px 32px 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+      position: relative;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ms-trigger::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 8px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: contain;
+      transition: transform 0.2s;
+    }
+
+    .ms-wrap.open .ms-trigger::after {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .ms-trigger:focus,
+    .ms-wrap.open .ms-trigger {
+      border-color: #e94560;
+    }
+
+    .ms-placeholder { color: #8892b0; }
+
+    .ms-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #1a1a2e;
+      border: 1px solid #e94560;
+      border-radius: 7px;
+      z-index: 100;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 6px 0;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    .ms-wrap.open .ms-dropdown { display: block; }
+
+    .ms-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      color: #ccd6f6;
+      font-size: 0.9rem;
+      transition: background 0.15s;
+      user-select: none;
+    }
+
+    .ms-option:hover { background: rgba(233,69,96,0.1); }
+
+    .ms-option input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: #e94560;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ms-option.checked { color: #fff; }
+
+    /* ── Stats area ── */
+    .stats-area { margin-top: 4px; }
+
+    .placeholder {
+      text-align: center;
+      color: #8892b0;
+      font-size: 0.9rem;
+      padding: 48px 0;
+      border: 1.5px dashed #0f3460;
+      border-radius: 10px;
+    }
+
+    .loading {
+      text-align: center;
+      color: #8892b0;
+      font-size: 0.9rem;
+      padding: 48px 0;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      background: #0f3460;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .stat-pos {
+      color: #8892b0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .stat-pos.gold   { color: #ffd700; }
+    .stat-pos.silver { color: #c0c0c0; }
+    .stat-pos.bronze { color: #cd7f32; }
+
+    .stat-name {
+      color: #ccd6f6;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .stat-meta {
+      color: #8892b0;
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .stat-value {
+      color: #e94560;
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .stat-value-label {
+      color: #8892b0;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #8892b0;
+      font-size: 0.9rem;
+      padding: 48px 0;
+    }
+
+    .error-msg {
+      text-align: center;
+      color: #e94560;
+      font-size: 0.85rem;
+      padding: 24px 0;
+    }
+
+    /* Fixed top nav */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: #16213e;
+      border-bottom: 1px solid #0f3460;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .top-nav a {
+      color: #8892b0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 14px 20px;
+      transition: color 0.2s, background 0.2s;
+      border-bottom: 2px solid transparent;
+    }
+
+    .top-nav a:hover { color: #e94560; background: rgba(233,69,96,0.06); }
+    .top-nav a.active { color: #e94560; border-bottom-color: #e94560; }
+
+    @media (max-width: 560px) {
+      .card { padding: 24px 18px; }
+      .filters-grid { grid-template-columns: 1fr 1fr; }
+      .filters-grid > div:last-child { grid-column: 1 / -1; }
+      .top-nav a { padding: 12px 14px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="league_tables.html">League Tables</a>
+  <a href="league_results.html">Results</a>
+  <a href="stats.html" class="active">Stats</a>
+  <a href="darts_match_submission.html">Match Submission</a>
+  <a href="cup_match_tracker.html">Cup Match Tracker</a>
+</nav>
+
+<div class="card">
+
+  <div class="header">
+    <div class="dart-icon">🎯</div>
+    <h1>Stats</h1>
+    <p>COLDA</p>
+  </div>
+
+  <div class="filters-grid">
+
+    <!-- League multi-select -->
+    <div>
+      <span class="filter-label">League</span>
+      <div class="ms-wrap" id="ms-league">
+        <button class="ms-trigger" type="button" id="ms-league-trigger">
+          <span class="ms-placeholder">— select —</span>
+        </button>
+        <div class="ms-dropdown" id="ms-league-dropdown">
+          <label class="ms-option">
+            <input type="checkbox" value="Silver"> <span>Silver</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Division multi-select -->
+    <div>
+      <span class="filter-label">Division</span>
+      <div class="ms-wrap" id="ms-division">
+        <button class="ms-trigger" type="button" id="ms-division-trigger">
+          <span class="ms-placeholder">— select —</span>
+        </button>
+        <div class="ms-dropdown" id="ms-division-dropdown">
+          <label class="ms-option"><input type="checkbox" value="Silver A"> <span>Silver A</span></label>
+          <label class="ms-option"><input type="checkbox" value="Silver B"> <span>Silver B</span></label>
+          <label class="ms-option"><input type="checkbox" value="Silver C"> <span>Silver C</span></label>
+          <label class="ms-option"><input type="checkbox" value="Silver D"> <span>Silver D</span></label>
+          <label class="ms-option"><input type="checkbox" value="Silver E"> <span>Silver E</span></label>
+          <label class="ms-option"><input type="checkbox" value="Silver F"> <span>Silver F</span></label>
+          <label class="ms-option"><input type="checkbox" value="Silver G"> <span>Silver G</span></label>
+          <label class="ms-option"><input type="checkbox" value="Silver H"> <span>Silver H</span></label>
+          <label class="ms-option"><input type="checkbox" value="Silver I"> <span>Silver I</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat single-select -->
+    <div>
+      <label class="filter-label" for="statType">Stat</label>
+      <select id="statType">
+        <option value="">— select —</option>
+        <option value="180s">180s</option>
+        <option value="checkouts">Highest Checkout</option>
+        <option value="legs">Lowest Leg</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="stats-area" id="statsArea">
+    <div class="placeholder">Select at least one division and a stat to view the leaderboard</div>
+  </div>
+
+</div>
+
+<script>
+  const APPS_SCRIPT_URL = '/.netlify/functions/data';
+
+  // ── Per-division results cache ─────────────────────────────
+  const cache = {};
+
+  // ── Multi-select setup ─────────────────────────────────────
+  function initMultiSelect(wrapId, onChangeFn) {
+    const wrap     = document.getElementById(wrapId);
+    const trigger  = wrap.querySelector('.ms-trigger');
+    const dropdown = wrap.querySelector('.ms-dropdown');
+    const boxes    = dropdown.querySelectorAll('input[type="checkbox"]');
+
+    // Toggle open/close
+    trigger.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = wrap.classList.toggle('open');
+      // Close all other multi-selects
+      document.querySelectorAll('.ms-wrap.open').forEach(w => {
+        if (w !== wrap) w.classList.remove('open');
+      });
+    });
+
+    // Checkbox change
+    boxes.forEach(box => {
+      box.addEventListener('change', () => {
+        updateTriggerLabel(wrap, trigger);
+        onChangeFn();
+      });
+    });
+
+    return wrap;
+  }
+
+  function updateTriggerLabel(wrap, trigger) {
+    const selected = Array.from(wrap.querySelectorAll('input:checked')).map(b => b.value);
+    if (selected.length === 0) {
+      trigger.innerHTML = '<span class="ms-placeholder">— select —</span>';
+    } else if (selected.length === 1) {
+      trigger.textContent = selected[0];
+    } else {
+      trigger.textContent = `${selected.length} selected`;
+    }
+  }
+
+  function getSelected(wrapId) {
+    return Array.from(
+      document.querySelectorAll(`#${wrapId} input:checked`)
+    ).map(b => b.value);
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.ms-wrap.open').forEach(w => w.classList.remove('open'));
+  });
+  document.querySelectorAll('.ms-dropdown').forEach(d => {
+    d.addEventListener('click', e => e.stopPropagation());
+  });
+
+  // Init both multi-selects
+  initMultiSelect('ms-league', onFiltersChange);
+  initMultiSelect('ms-division', onFiltersChange);
+  document.getElementById('statType').addEventListener('change', onFiltersChange);
+
+  // ── Filter change handler ──────────────────────────────────
+  function onFiltersChange() {
+    const divisions = getSelected('ms-division');
+    const statType  = document.getElementById('statType').value;
+    const area      = document.getElementById('statsArea');
+
+    if (divisions.length === 0 || !statType) {
+      area.innerHTML = '<div class="placeholder">Select at least one division and a stat to view the leaderboard</div>';
+      return;
+    }
+
+    // Which divisions do we still need to fetch?
+    const toFetch = divisions.filter(d => !cache[d]);
+
+    if (toFetch.length === 0) {
+      renderCombined(divisions, statType, area);
+    } else {
+      area.innerHTML = '<div class="loading">Loading stats…</div>';
+      fetchDivisions(toFetch)
+        .then(() => renderCombined(divisions, statType, area))
+        .catch(err => {
+          area.innerHTML = `<div class="error-msg">Failed to load stats: ${err.message}</div>`;
+        });
+    }
+  }
+
+  function fetchDivisions(divisions) {
+    const promises = divisions.map(division => {
+      const league = division.split(' ')[0];
+      const url = `${APPS_SCRIPT_URL}?league=${encodeURIComponent(league)}&division=${encodeURIComponent(division)}`;
+      return fetch(url)
+        .then(r => r.json())
+        .then(res => {
+          if (res.status !== 'ok') throw new Error(res.message || 'Unknown error');
+          cache[division] = res.results;
+        });
+    });
+    return Promise.all(promises);
+  }
+
+  function renderCombined(divisions, statType, area) {
+    // Merge all cached results for selected divisions
+    const allResults = divisions.flatMap(d => cache[d] || []);
+
+    if (allResults.length === 0) {
+      area.innerHTML = '<div class="no-results">No data yet for the selected divisions.</div>';
+      return;
+    }
+
+    if (statType === '180s')      return render180s(allResults, area);
+    if (statType === 'checkouts') return renderCheckouts(allResults, area);
+    if (statType === 'legs')      return renderLegs(allResults, area);
+  }
+
+  // ── Helpers ────────────────────────────────────────────────
+  function posClass(i) {
+    if (i === 0) return 'gold';
+    if (i === 1) return 'silver';
+    if (i === 2) return 'bronze';
+    return '';
+  }
+
+  // ── 180s leaderboard ───────────────────────────────────────
+  function render180s(results, area) {
+    const totals = {};
+    results.forEach(r => {
+      const p1 = r.player1.name, p2 = r.player2.name;
+      totals[p1] = (totals[p1] || 0) + (parseInt(r.player1._180s) || 0);
+      totals[p2] = (totals[p2] || 0) + (parseInt(r.player2._180s) || 0);
+    });
+
+    const sorted = Object.entries(totals)
+      .filter(([, v]) => v > 0)
+      .sort(([, a], [, b]) => b - a);
+
+    if (sorted.length === 0) {
+      area.innerHTML = '<div class="no-results">No 180s recorded yet.</div>';
+      return;
+    }
+
+    area.innerHTML = sorted.map(([name, count], i) => `
+      <div class="stat-row">
+        <div class="stat-pos ${posClass(i)}">${i + 1}</div>
+        <div><div class="stat-name">${name}</div></div>
+        <div>
+          <div class="stat-value">${count}</div>
+          <div class="stat-value-label">180s</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── Highest Checkout leaderboard ───────────────────────────
+  function renderCheckouts(results, area) {
+    const entries = [];
+    results.forEach(r => {
+      if (!r.highCheckouts || r.highCheckouts === '—') return;
+      r.highCheckouts.split(';').forEach(part => {
+        const match = part.trim().match(/^(.+):\s*(\d+)$/);
+        if (match) entries.push({
+          player:   match[1].trim(),
+          score:    parseInt(match[2]),
+          opponent: r.player1.name === match[1].trim() ? r.player2.name : r.player1.name,
+          division: r.division
+        });
+      });
+    });
+
+    if (entries.length === 0) {
+      area.innerHTML = '<div class="no-results">No high checkouts recorded yet.</div>';
+      return;
+    }
+
+    entries.sort((a, b) => b.score - a.score);
+
+    area.innerHTML = entries.map((e, i) => `
+      <div class="stat-row">
+        <div class="stat-pos ${posClass(i)}">${i + 1}</div>
+        <div>
+          <div class="stat-name">${e.player}</div>
+          <div class="stat-meta">vs ${e.opponent}${e.division ? ' · ' + e.division : ''}</div>
+        </div>
+        <div>
+          <div class="stat-value">${e.score}</div>
+          <div class="stat-value-label">checkout</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── Lowest Leg leaderboard ─────────────────────────────────
+  function renderLegs(results, area) {
+    const entries = [];
+    results.forEach(r => {
+      if (!r.lowestLegs || r.lowestLegs === '—') return;
+      r.lowestLegs.split(';').forEach(part => {
+        const match = part.trim().match(/^(.+):\s*(\d+)\s*darts?$/i);
+        if (match) entries.push({
+          player:   match[1].trim(),
+          darts:    parseInt(match[2]),
+          opponent: r.player1.name === match[1].trim() ? r.player2.name : r.player1.name,
+          division: r.division
+        });
+      });
+    });
+
+    if (entries.length === 0) {
+      area.innerHTML = '<div class="no-results">No lowest legs recorded yet.</div>';
+      return;
+    }
+
+    entries.sort((a, b) => a.darts - b.darts);
+
+    area.innerHTML = entries.map((e, i) => `
+      <div class="stat-row">
+        <div class="stat-pos ${posClass(i)}">${i + 1}</div>
+        <div>
+          <div class="stat-name">${e.player}</div>
+          <div class="stat-meta">vs ${e.opponent}${e.division ? ' · ' + e.division : ''}</div>
+        </div>
+        <div>
+          <div class="stat-value">${e.darts}</div>
+          <div class="stat-value-label">darts</div>
+        </div>
+      </div>`).join('');
+  }
+</script>
+
+</body>
+</html>
